@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const Footer = () => {
-  const messages = ["© Haseeth Vardhan", "Made with ♥️"];
+  const messages = ["© Haseeth Vardhan", "Made with ♥️ in Visakhapatnam"];
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -13,7 +13,7 @@ const Footer = () => {
   }, []);
 
   return (
-    <div className="h-12 text-[#ffffffd7] font-poppins text-sm relative">
+    <div className="h-12 text-slate-700 dark:text-zinc-400 font-jakarta font-medium text-sm relative transition-colors duration-500">
       <AnimatePresence mode="wait">
         <motion.div
           key={messages[index]}

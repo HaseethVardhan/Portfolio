@@ -2,18 +2,20 @@ import { useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import Footer from "../components/Footer";
+import SkyBackground from "../components/SkyBackground";
+import Navbar from "../components/Navbar";
 import { getBlogBySlug } from "../blogsdata/blogs";
 
 // Code block component with syntax highlighting styling
 const CodeBlock = ({ code, language }) => {
   return (
-    <div className="relative my-6 rounded-xl overflow-hidden">
+    <div className="relative my-6 rounded-2xl overflow-hidden border border-sky-200/80 dark:border-zinc-800 shadow-sm">
       {/* Language badge */}
-      <div className="absolute top-0 right-0 px-3 py-1 bg-[#ffffff15] text-[#ffffff80] text-xs font-mono rounded-bl-lg">
+      <div className="absolute top-0 right-0 px-3 py-1 bg-sky-500/20 dark:bg-zinc-800/90 text-sky-200 dark:text-zinc-300 text-xs font-mono rounded-bl-xl">
         {language}
       </div>
-      <pre className="bg-[#0a0a0a] border border-[#ffffff20] p-4 pt-8 overflow-x-auto">
-        <code className="text-sm font-mono text-[#e2e8f0] leading-relaxed whitespace-pre">
+      <pre className="bg-slate-900 dark:bg-black/95 p-4 pt-8 overflow-x-auto">
+        <code className="text-sm font-mono text-slate-100 dark:text-zinc-100 leading-relaxed whitespace-pre">
           {code}
         </code>
       </pre>
@@ -25,7 +27,7 @@ const CodeBlock = ({ code, language }) => {
 const BlogImage = ({ src, alt, caption }) => {
   return (
     <figure className="my-8">
-      <div className="rounded-xl overflow-hidden border border-[#ffffff15]">
+      <div className="rounded-2xl overflow-hidden border border-sky-100 dark:border-zinc-800 shadow-xs">
         <img
           src={src}
           alt={alt}
@@ -34,7 +36,7 @@ const BlogImage = ({ src, alt, caption }) => {
         />
       </div>
       {caption && (
-        <figcaption className="mt-3 text-center text-[#ffffff60] font-poppins text-sm italic">
+        <figcaption className="mt-3 text-center text-slate-500 dark:text-zinc-400 font-jakarta text-sm italic">
           {caption}
         </figcaption>
       )}
@@ -44,21 +46,26 @@ const BlogImage = ({ src, alt, caption }) => {
 
 // Helper function to parse inline formatting (bold text with **)
 const parseInlineFormatting = (text) => {
-  if (!text || typeof text !== 'string') return text;
-  
-  // Split by **text** or _text_ pattern and create elements
+  if (!text || typeof text !== "string") return text;
+
   const parts = text.split(/(\*\*.*?\*\*|_.*?_)/g);
-  
+
   return parts.map((part, index) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      // Remove ** markers and wrap in strong tag
+    if (part.startsWith("**") && part.endsWith("**")) {
       const boldText = part.slice(2, -2);
-      return <strong key={index} className="font-[600] text-white">{boldText}</strong>;
+      return (
+        <strong key={index} className="font-semibold text-slate-900 dark:text-zinc-100">
+          {boldText}
+        </strong>
+      );
     }
-    if (part.startsWith('_') && part.endsWith('_')) {
-      // Remove _ markers and wrap in em tag
+    if (part.startsWith("_") && part.endsWith("_")) {
       const italicText = part.slice(1, -1);
-      return <em key={index} className="italic text-inherit">{italicText}</em>;
+      return (
+        <em key={index} className="italic text-inherit">
+          {italicText}
+        </em>
+      );
     }
     return part;
   });
@@ -68,24 +75,25 @@ const parseInlineFormatting = (text) => {
 const ContentRenderer = ({ content }) => {
   return content.map((block, index) => {
     switch (block.type) {
-      case "heading":
+      case "heading": {
         const HeadingTag = `h${block.level}`;
         const headingClasses = {
-          2: "text-2xl sm:text-3xl font-montserrat font-[400] text-[#ffffffd7] mt-10 mb-4",
-          3: "text-xl sm:text-2xl font-montserrat font-[400] text-[#ffffffd7] mt-8 mb-3",
-          4: "text-lg sm:text-xl font-montserrat font-[400] text-[#ffffffd7] mt-6 mb-2",
+          2: "text-2xl sm:text-3xl font-jakarta font-bold text-slate-900 dark:text-zinc-100 tracking-tight mt-10 mb-4",
+          3: "text-xl sm:text-2xl font-jakarta font-bold text-slate-900 dark:text-zinc-100 tracking-tight mt-8 mb-3",
+          4: "text-lg sm:text-xl font-jakarta font-semibold text-slate-900 dark:text-zinc-100 mt-6 mb-2",
         };
         return (
           <HeadingTag key={index} className={headingClasses[block.level]}>
             {block.text}
           </HeadingTag>
         );
+      }
 
       case "text":
         return (
           <p
             key={index}
-            className="text-[#ffffffd0] font-poppins font-[400] text-base leading-relaxed mb-4"
+            className="text-slate-700 dark:text-zinc-300 font-jakarta font-normal text-base leading-relaxed mb-4"
           >
             {parseInlineFormatting(block.text)}
           </p>
@@ -110,13 +118,13 @@ const ContentRenderer = ({ content }) => {
         return (
           <blockquote
             key={index}
-            className="my-6 pl-4 border-l-4 border-[#ffffff40] italic"
+            className="my-6 pl-5 py-3 pr-4 rounded-r-xl bg-sky-50/80 dark:bg-zinc-900/90 border-l-4 border-sky-400 dark:border-zinc-500 italic"
           >
-            <p className="text-[#ffffffd0] font-poppins font-[400] text-base leading-relaxed">
-              "{parseInlineFormatting(block.text)}"
+            <p className="text-slate-700 dark:text-zinc-200 font-jakarta font-normal text-base leading-relaxed">
+              &ldquo;{parseInlineFormatting(block.text)}&rdquo;
             </p>
             {block.author && (
-              <footer className="mt-2 text-[#ffffff60] font-poppins text-sm">
+              <footer className="mt-2 text-slate-500 dark:text-zinc-400 font-jakarta text-sm">
                 — {block.author}
               </footer>
             )}
@@ -125,14 +133,11 @@ const ContentRenderer = ({ content }) => {
 
       case "list":
         return (
-          <ul
-            key={index}
-            className="my-4 pl-6 space-y-2"
-          >
+          <ul key={index} className="my-4 pl-6 space-y-2">
             {block.items.map((item, i) => (
               <li
                 key={i}
-                className="text-[#ffffffd0] font-poppins font-[400] text-base leading-relaxed list-disc"
+                className="text-slate-700 dark:text-zinc-300 font-jakarta font-normal text-base leading-relaxed list-disc"
               >
                 {parseInlineFormatting(item)}
               </li>
@@ -150,25 +155,11 @@ const BlogDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  // Handle navigation to home page sections
-  const handleNavClick = (e, sectionId) => {
-    e.preventDefault();
-    navigate("/");
-    setTimeout(() => {
-      const element = document.getElementById(sectionId);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    }, 100);
-  };
-
   const blog = getBlogBySlug(slug);
 
   useEffect(() => {
-    // Scroll to top when blog loads
     window.scrollTo(0, 0);
 
-    // Send analytics request when blog is opened
     if (blog && blog.title) {
       fetch("https://blogs-backend-analytics.vercel.app/api/analytics", {
         method: "POST",
@@ -182,22 +173,24 @@ const BlogDetail = () => {
     }
   }, [slug, blog]);
 
-  // 404 - Blog not found
   if (!blog) {
     return (
-      <div className="min-h-screen w-full bg-black flex flex-col items-center justify-center">
-        <h1 className="text-white font-montserrat text-3xl mb-4">
-          Blog Not Found
-        </h1>
-        <p className="text-[#ffffff80] font-poppins mb-8">
-          The blog you're looking for doesn't exist.
-        </p>
-        <Link
-          to="/blogs"
-          className="px-6 py-2 bg-[#ffffff16] text-white rounded-xl font-poppins hover:bg-[#ffffff25] transition-colors"
-        >
-          Back to Blogs
-        </Link>
+      <div className="relative min-h-screen w-full flex flex-col items-center justify-center px-4">
+        <SkyBackground softWash />
+        <div className="relative z-10 text-center p-8 rounded-3xl backdrop-blur-md bg-white/80 dark:bg-zinc-950/86 border border-white/95 dark:border-zinc-800/90 shadow-lg transition-colors duration-500">
+          <h1 className="text-slate-900 dark:text-zinc-100 font-jakarta font-bold text-3xl mb-3">
+            Blog Not Found
+          </h1>
+          <p className="text-slate-600 dark:text-zinc-300 font-jakarta mb-6">
+            The blog you&apos;re looking for doesn&apos;t exist.
+          </p>
+          <Link
+            to="/#blogs"
+            className="inline-block px-6 py-2.5 bg-slate-900 text-white rounded-full font-jakarta font-semibold text-sm hover:bg-slate-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white transition-colors"
+          >
+            Back to Blogs
+          </Link>
+        </div>
       </div>
     );
   }
@@ -206,66 +199,24 @@ const BlogDetail = () => {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 
   return (
-    <div className="min-h-screen w-full bg-black">
-      {/* Navbar */}
-      <div className="fixed max-w-[500px] w-[80%] h-14 top-6 left-1/2 -translate-x-1/2 flex justify-around items-center backdrop-blur-sm z-50 bg-[#ffffff16] rounded-3xl">
-        <Link
-          to="/"
-          className="text-sm sm:text-base text-[#ffffffd7] font-poppins font-[200] transition-all duration-100 ease-in-out hover:font-normal hover:text-lg"
-        >
-          Home
-        </Link>
-        <a
-          href="/#about"
-          onClick={(e) => handleNavClick(e, "about")}
-          className="text-sm sm:text-base text-[#ffffffd7] font-poppins font-[200] transition-all duration-100 ease-in-out hover:font-normal hover:text-lg"
-        >
-          About
-        </a>
-        <a
-          href="/#projects"
-          onClick={(e) => handleNavClick(e, "projects")}
-          className="text-sm sm:text-base text-[#ffffffd7] font-poppins font-[200] transition-all duration-100 ease-in-out hover:font-normal hover:text-lg"
-        >
-          Projects
-        </a>
-        <Link
-          to="/blogs"
-          className="text-sm sm:text-base text-white font-poppins font-normal transition-all duration-100 ease-in-out"
-        >
-          Blogs
-        </Link>
-        <a
-          href="/#contact"
-          onClick={(e) => handleNavClick(e, "contact")}
-          className="text-sm sm:text-base text-[#ffffffd7] font-poppins font-[200] transition-all duration-100 ease-in-out hover:font-normal hover:text-lg"
-        >
-          Contact
-        </a>
-      </div>
-
-      {/* Background gradient */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 100% 90% at 50% 0%, rgba(226, 232, 240, 0.06), transparent 40%), #000000",
-        }}
-      />
+    <div className="relative min-h-screen w-full">
+      <SkyBackground softWash />
+      <Navbar activeOverride="blogs" />
 
       {/* Main Content */}
-      <main className="relative z-10 pt-28 pb-16 px-4 sm:px-8">
-        <article className="max-w-3xl mx-auto">
+      <main className="relative z-10 pt-24 pb-16 px-4 sm:px-8">
+        <article className="max-w-3xl mx-auto rounded-3xl p-6 sm:p-10 backdrop-blur-md bg-white/80 dark:bg-zinc-950/86 border border-white/95 dark:border-zinc-800/90 shadow-[0_16px_48px_-12px_rgba(14,116,214,0.15)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.9)] transition-colors duration-500">
           {/* Back Button */}
           <motion.button
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.4 }}
-            onClick={() => navigate("/blogs")}
-            className="flex items-center gap-2 text-[#ffffff80] font-poppins text-sm mb-8 hover:text-white transition-colors group"
+            onClick={() => navigate("/#blogs")}
+            className="inline-flex items-center gap-2 text-slate-600 dark:text-zinc-400 font-jakarta font-medium text-sm mb-8 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors group cursor-pointer"
           >
             <svg
               className="w-4 h-4 transition-transform group-hover:-translate-x-1"
@@ -288,44 +239,48 @@ const BlogDetail = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="mb-10"
           >
-            {/* Tags */}
-            <div className="flex flex-wrap gap-2 mb-4">
-              {blog.tags.map((tag, index) => (
-                <span
-                  key={index}
-                  className="text-xs px-3 py-1 rounded-full bg-[#ffffff10] text-[#ffffffa0] font-poppins"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
             {/* Title */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-montserrat font-[500] text-white mb-4 leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-jakarta font-bold tracking-tight text-slate-900 dark:text-zinc-100 mb-6 leading-tight">
               {blog.title}
             </h1>
 
-            {/* Date */}
-            <p className="text-[#ffffff60] font-poppins text-sm">
-              {formattedDate}
-            </p>
+            {/* Thumbnail */}
+            <div className="rounded-2xl overflow-hidden mb-6 border border-sky-100 dark:border-zinc-800 shadow-xs">
+              <img
+                src={blog.thumbnail}
+                alt={blog.title}
+                className="w-full h-64 sm:h-80 object-cover"
+              />
+            </div>
+
+            {/* Date and Tags */}
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-slate-500 dark:text-zinc-400 font-jakarta text-sm font-medium">
+                {formattedDate}
+              </p>
+              {blog.tags?.length > 0 && (
+                <>
+                  <span className="text-slate-300 dark:text-zinc-600" aria-hidden="true">
+                    •
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {blog.tags.map((tag, index) => (
+                      <span
+                        key={index}
+                        className="text-xs px-3 py-1 rounded-full bg-sky-100/90 text-sky-800 border border-sky-200/70 dark:bg-zinc-900 dark:text-zinc-200 dark:border-zinc-800 font-jakarta font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           </motion.header>
 
-          {/* Thumbnail */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="rounded-xl overflow-hidden mb-10 border border-[#ffffff15]"
-          >
-            <img
-              src={blog.thumbnail}
-              alt={blog.title}
-              className="w-full h-64 sm:h-80 object-cover"
-            />
-          </motion.div>
+          {/* Clear separator between heading section and blog content */}
+          <hr className="my-8 sm:my-10 border-t-2 border-sky-200/90 dark:border-zinc-800" />
 
           {/* Content */}
           <motion.div
@@ -337,7 +292,7 @@ const BlogDetail = () => {
           </motion.div>
 
           {/* Divider */}
-          <div className="my-12 h-px bg-gradient-to-r from-transparent via-[#ffffff30] to-transparent" />
+          <div className="my-12 h-px bg-gradient-to-r from-transparent via-sky-200 dark:via-zinc-800 to-transparent" />
 
           {/* Back to blogs CTA */}
           <motion.div
@@ -347,8 +302,8 @@ const BlogDetail = () => {
             className="text-center"
           >
             <Link
-              to="/blogs"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#ffffff10] border border-[#ffffff20] text-white rounded-xl font-poppins hover:bg-[#ffffff20] transition-all duration-200"
+              to="/#blogs"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-full font-jakarta font-semibold text-sm hover:bg-slate-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white transition-all duration-200 shadow-sm"
             >
               <svg
                 className="w-4 h-4"
@@ -363,7 +318,7 @@ const BlogDetail = () => {
                   d="M15 19l-7-7 7-7"
                 />
               </svg>
-              View All Blogs
+              Back to All Blogs
             </Link>
           </motion.div>
         </article>

@@ -2,8 +2,6 @@
 // Each blog contains metadata and content sections
 // Content sections can be: heading, text, image, or code
 
-import { text } from "framer-motion/client";
-
 export const blogs = [
   {
     id: 1,
@@ -1074,20 +1072,38 @@ export const blogs = [
 ];
 
 
+const estimateReadTime = (content = []) => {
+  const words = content.reduce((total, block) => {
+    if (block.text) return total + block.text.trim().split(/\s+/).length;
+    if (Array.isArray(block.items)) {
+      return (
+        total +
+        block.items.reduce((sum, item) => sum + item.trim().split(/\s+/).length, 0)
+      );
+    }
+    if (block.code) return total + block.code.trim().split(/\s+/).length;
+    return total;
+  }, 0);
+  return Math.max(1, Math.ceil(words / 200));
+};
+
 // Helper function to get blog by slug
 export const getBlogBySlug = (slug) => {
   return blogs.find(blog => blog.slug === slug);
 };
 
-// Helper function to get all blog previews (without full content)
+// Helper function to get all blog previews (without full content), newest first
 export const getBlogPreviews = () => {
-  return blogs.map(({ id, slug, title, excerpt, date, tags, thumbnail }) => ({
-    id,
-    slug,
-    title,
-    excerpt,
-    date,
-    tags,
-    thumbnail
-  }));
+  return [...blogs]
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .map(({ id, slug, title, excerpt, date, tags, thumbnail, content }) => ({
+      id,
+      slug,
+      title,
+      excerpt,
+      date,
+      tags,
+      thumbnail,
+      readTime: estimateReadTime(content),
+    }));
 };
