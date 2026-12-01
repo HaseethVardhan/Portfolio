@@ -780,6 +780,296 @@ export const blogs = [
     text: "The goal is always the same — **build systems that are fast, scalable, and reliable**."
   }
 ]
+  },
+  {
+    id: 4,
+    slug: "retries-in-task-queues",
+    title: "Retries in Task Queues",
+    excerpt: "Learn about retries in task queues and different retry techniques like backoff and jitter",
+    date: "2026-12-01",
+    tags: ["SoftwareEngineering", "Backend", "SystemDesign"],
+    thumbnail:
+      "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796107349/Gemini_Generated_Image_ldil3kldil3kldil_x0roj2.png",
+    content: [
+      {
+        type: "text",
+        text: "Retry is a re-execution of a task that previously failed or did not reach a confirmed end state."
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796106676/Screenshot_2026-11-08_094449_w9qzdf.png"
+      },
+      {
+        type: "text",
+        text: "A task failure can be of two types."
+      },
+      {
+        type: "text",
+        text: "1) **Temporary failures** - Database temporarily unavailable, network interruptions, rate limits, etc."
+      },
+      {
+        type: "text",
+        text: "2) **Permanent failures** - Invalid JSON payload, missing fields, unauthorized requests, etc."
+      },
+      {
+        type: "text",
+        text: "We retry temporary failures only. There is no point retrying permanent failures because they'll always fail."
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Retry Techniques"
+      },
+      {
+        type: "heading",
+        level: 3,
+        text: "1. Immediate Retry"
+      },
+      {
+        type: "text",
+        text: "We retry immediately after a task fails."
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796106676/Screenshot_2026-11-08_100934_azvejx.png"
+      },
+      {
+        type: "text",
+        text: "**Advantage :** Very simple to implement and doesn't require scheduling mechanisms"
+      },
+      {
+        type: "text",
+        text: "**Disadvantage:** Can repeatedly hit an unavailable service and starve other tasks. Imagine a database is unavailable for 30 seconds. A worker might attempt the same task hundreds of times during that outage."
+      },
+      {
+        type: "heading",
+        level: 3,
+        text: "2. Fixed Delay Retry"
+      },
+      {
+        type: "text",
+        text: "We wait a fixed amount of time before retrying."
+      },
+      {
+        type: "text",
+        text: "For example, a 5-second delay:"
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796106676/Screenshot_2026-11-08_101222_bv1bhw.png"
+      },
+      {
+        type: "text",
+        text: "**Advantage:** Simple to implement and prevents immediate retries providing some time for things to work again (like timeouts, rate limits, etc)"
+      },
+      {
+        type: "text",
+        text: "**Disadvantage:** Many tasks can fail at once and retry again at once. A fixed delay may be too short during a long outage or unnecessarily long during a short one."
+      },
+      {
+        type: "heading",
+        level: 3,
+        text: "3. Linear Backoff"
+      },
+      {
+        type: "text",
+        text: "The delay increases by a fixed amount after each failure."
+      },
+      {
+        type: "text",
+        text: "Suppose the base delay is 5 seconds:"
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796106676/Screenshot_2026-11-08_102052_abonrn.png"
+      },
+      {
+        type: "text",
+        text: "Formula is **D(n) = n x B**"
+      },
+      {
+        type: "text",
+        text: "where D(n) = delay after attempt n, B = base delay"
+      },
+      {
+        type: "text",
+        text: "**Advantage:** Better than fixed delay retry during long outages"
+      },
+      {
+        type: "text",
+        text: "**Disadvantage:** May still generate too many requests against a badly degraded service."
+      },
+      {
+        type: "heading",
+        level: 3,
+        text: "4. Exponential Backoff"
+      },
+      {
+        type: "text",
+        text: "The delay increases exponentially after every failure."
+      },
+      {
+        type: "text",
+        text: "Suppose the initial delay is 2 seconds:"
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796106676/Screenshot_2026-11-08_120630_rh4qbf.png"
+      },
+      {
+        type: "text",
+        text: "Formula is **D(n) = B x 2^(n-1)**"
+      },
+      {
+        type: "text",
+        text: "where B is the initial delay"
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796106676/Screenshot_2026-11-08_120721_o9nsez.png"
+      },
+      {
+        type: "text",
+        text: "**Advantage:** Allows longer outages to recover and reduces pressure on unhealthy systems"
+      },
+      {
+        type: "text",
+        text: "**Disadvantage:** Delay can grow extremely large and tasks can be delayed unnecessarily if the service recovers quickly."
+      },
+      {
+        type: "text",
+        text: "To overcome the disadvantage of extremely large delays, we can use a maximum delay to cap it."
+      },
+      {
+        type: "text",
+        text: "Then the formula becomes, **D(n) = Min(B x 2^(n-1), Dmax)**"
+      },
+      {
+        type: "text",
+        text: "Suppose initial delay is 2s and max delay is 60s then,"
+      },
+      {
+        type: "text",
+        text: "2s -> 4s -> 8s-> 16s -> 32s -> 60s -> 60s -> 60s ......"
+      },
+      {
+        type: "heading",
+        level: 3,
+        text: "5. Exponential Backoff with Jitter"
+      },
+      {
+        type: "text",
+        text: "Jitter means introducing randomness into the retry delay."
+      },
+      {
+        type: "text",
+        text: "Imagine 5,000 tasks fail at the same time because an external payment service goes down. If every task uses exactly the same exponential backoff, they may all retry at:"
+      },
+      {
+        type: "list",
+        items: [
+          "2 seconds",
+          "4 seconds",
+          "8 seconds",
+          "16 seconds"
+        ]
+      },
+      {
+        type: "text",
+        text: "and so on."
+      },
+      {
+        type: "text",
+        text: "The retries become synchronized, creating repeated traffic spikes."
+      },
+      {
+        type: "text",
+        text: "So jitter makes the retries random and unpredictable upto a certain level."
+      },
+      {
+        type: "text",
+        text: "There are several variations."
+      },
+      {
+        type: "heading",
+        level: 4,
+        text: "Full Jitter"
+      },
+      {
+        type: "text",
+        text: "It chooses a random value between 0 and the calculated exponential backoff."
+      },
+      {
+        type: "text",
+        text: "**D(n) = Random(0, B)**"
+      },
+      {
+        type: "text",
+        text: "where B is exponential backoff."
+      },
+      {
+        type: "text",
+        text: "for example, if the calculated exponential backoff is 16s, the actual delay might 4.2s, 9.7s or 13.5s, etc."
+      },
+      {
+        type: "text",
+        text: "**Advantage:** Prevents synchronized retries and spreads traffic more evenly."
+      },
+      {
+        type: "text",
+        text: "**Disadvantage:** Retry becomes less predictable and harder to debug."
+      },
+      {
+        type: "heading",
+        level: 4,
+        text: "Equal Jitter"
+      },
+      {
+        type: "text",
+        text: "It calculates half of the exponential backoff as a fixed delay and chooses a random value between that half and the full exponential backoff."
+      },
+      {
+        type: "text",
+        text: "**D(n) = B/2 + Random(0, B/2)**"
+      },
+      {
+        type: "text",
+        text: "For example, if the calculated exponential backoff is 16s, the actual delay will be between 8s and 16s, such as 9.2s, 12.5s or 15.3s."
+      },
+      {
+        type: "text",
+        text: "**Advantage:** Prevents synchronized retries while ensuring a minimum waiting period."
+      },
+      {
+        type: "text",
+        text: "**Disadvantage:** Retries are generally slower than full jitter because the delay can never be less than half of the calculated backoff."
+      },
+      {
+        type: "heading",
+        level: 4,
+        text: "Decorrelated Jitter"
+      },
+      {
+        type: "text",
+        text: "It calculates the next retry delay using the previous retry delay. Instead of choosing a random delay from a fixed exponential backoff range, it chooses a random value between a fixed base delay and three times the previous delay, subject to a maximum delay."
+      },
+      {
+        type: "text",
+        text: "**D(n) = min(MaxDelay, Random(BaseDelay, 3 x D(n-1)))**"
+      },
+      {
+        type: "text",
+        text: "For example, assume the base delay is 2s and the maximum delay is 60s. If the previous delay was 4s, the next delay will be randomly selected between 2s and 12s, such as 3.5s, 7.8s or 10.2s."
+      },
+      {
+        type: "text",
+        text: "**Advantage:** Spreads retry traffic effectively and avoids synchronized retry patterns, even across multiple retry attempts."
+      },
+      {
+        type: "text",
+        text: "**Disadvantage:** Retry delays become less predictable, and the delay may increase or decrease between attempts, making behavior harder to analyze and debug."
+      }
+    ]
   }
 ];
 
