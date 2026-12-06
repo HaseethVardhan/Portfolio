@@ -1068,6 +1068,312 @@ export const blogs = [
         text: "**Disadvantage:** Retry delays become less predictable, and the delay may increase or decrease between attempts, making behavior harder to analyze and debug."
       }
     ]
+  },
+  {
+    id: 5,
+    slug: "worker-crash-recovery-leases",
+    title: "Worker Crash Recovery - Leases",
+    excerpt: "Learn how task queues detect abandoned tasks and handle worker crash recovery using leases, heartbeats, and fencing tokens.",
+    date: "2026-12-06",
+    tags: ["SoftwareEngineering", "Backend", "SystemDesign"],
+    thumbnail:
+      "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796540827/Gemini_Generated_Image_dvrzvkdvrzvkdvrz_eyjrbf.png",
+    content: [
+      {
+        type: "text",
+        text: "Worker crash recovery is the mechanism that detects tasks abandoned by workers and makes them available for execution again."
+      },
+      {
+        type: "text",
+        text: "For example, a worker W1 is executing a task T100. Suddenly worker W1 is crashed. The task T100 is abandoned. We need to make sure that some other active worker picks up the task."
+      },
+      {
+        type: "text",
+        text: "An important thing to note is that, worker crash recovery doesn't mean how a worker restarts itself after a crash, rather it is how we detect that crash and ensure task is not abandoned."
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Leases"
+      },
+      {
+        type: "text",
+        text: "A lease is a temporary ownership agreement between a worker and the task queue."
+      },
+      {
+        type: "text",
+        text: "When a worker claims a task, it receives permission to process that task for a limited period."
+      },
+      {
+        type: "text",
+        text: "That permission expires unless the worker renews it."
+      },
+      {
+        type: "text",
+        text: "Think of it like renting a parking space:"
+      },
+      {
+        type: "list",
+        items: [
+          "You get the space for a limited time.",
+          "You can extend your reservation by renewing it.",
+          "If you don't renew, your reservation expires.",
+          "Someone else can use the space afterward."
+        ]
+      },
+      {
+        type: "text",
+        text: "For example, suppose the lease duration is 30 seconds."
+      },
+      {
+        type: "text",
+        text: "1. W1 claims T100."
+      },
+      {
+        type: "text",
+        text: "2. PostgreSQL records that T100 is leased to W1 until 10:00:30."
+      },
+      {
+        type: "text",
+        text: "3. W1 starts processing."
+      },
+      {
+        type: "text",
+        text: "4. W1 periodically renews the lease."
+      },
+      {
+        type: "text",
+        text: "5. If W1 crashes and doesn't renew, the lease expires."
+      },
+      {
+        type: "text",
+        text: "6. Another worker can reclaim T100."
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796540471/Screenshot_2026-12-06_121553_yihttx.png"
+      },
+      {
+        type: "text",
+        text: "**The key idea:**"
+      },
+      {
+        type: "text",
+        text: "A worker doesn't own a task permanently. It owns the task only while its lease remains valid."
+      },
+      {
+        type: "text",
+        text: "The worker periodically sends a signal to the database saying:"
+      },
+      {
+        type: "quote",
+        text: "I'm still alive, and I'm still processing this task."
+      },
+      {
+        type: "text",
+        text: "This is called a heartbeat."
+      },
+      {
+        type: "text",
+        text: "A heartbeat is simply a periodic renewal of the task's lease."
+      },
+      {
+        type: "text",
+        text: "For example, suppose:"
+      },
+      {
+        type: "list",
+        items: [
+          "Lease duration = 30 seconds.",
+          "Heartbeat interval = 10 seconds."
+        ]
+      },
+      {
+        type: "text",
+        text: "W1 claims T100 at 10:00:00."
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796540471/Screenshot_2026-12-06_121645_fqbtik.png"
+      },
+      {
+        type: "text",
+        text: "W1 stops sending heartbeats."
+      },
+      {
+        type: "text",
+        text: "Once 10:01:00 passes, the lease expires. The system can now consider T100 abandoned."
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796540471/Screenshot_2026-12-06_121727_igd8j6.png"
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "What happens when a lease expires?"
+      },
+      {
+        type: "text",
+        text: "There are two important possibilities."
+      },
+      {
+        type: "heading",
+        level: 3,
+        text: "Scenario A: The worker actually crashed."
+      },
+      {
+        type: "text",
+        text: "W1 claimed T100 and crashed. Its lease expired. W2 can now claim T100 and execute it again."
+      },
+      {
+        type: "heading",
+        level: 3,
+        text: "Scenario B: The worker is still working, but its heartbeat was delayed."
+      },
+      {
+        type: "text",
+        text: "Perhaps W1 is experiencing a long garbage collection pause, network delay or temporary database disconnection."
+      },
+      {
+        type: "text",
+        text: "Its lease expires even though W1 is still executing T100."
+      },
+      {
+        type: "text",
+        text: "W2 might claim T100 while W1 is still working."
+      },
+      {
+        type: "text",
+        text: "Both workers might now be executing the same logical task."
+      },
+      {
+        type: "text",
+        text: "**This is a very important limitation:**"
+      },
+      {
+        type: "text",
+        text: "A lease does not guarantee that a task executes only once. It helps detect abandoned work, but it cannot always distinguish a dead worker from a slow or disconnected worker."
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "An important problem: What if the old worker comes back?"
+      },
+      {
+        type: "text",
+        text: "Let's say:"
+      },
+      {
+        type: "text",
+        text: "1. W1 claims T100."
+      },
+      {
+        type: "text",
+        text: "2. W1's lease expires."
+      },
+      {
+        type: "text",
+        text: "3. W2 reclaims T100."
+      },
+      {
+        type: "text",
+        text: "4. W1 becomes responsive again."
+      },
+      {
+        type: "text",
+        text: "5. Both workers are now potentially executing T100."
+      },
+      {
+        type: "text",
+        text: "Even worse, W1 might try to mark T100 as completed after W2 has already claimed it."
+      },
+      {
+        type: "text",
+        text: "How do we prevent W1 from modifying a task it no longer owns?"
+      },
+      {
+        type: "text",
+        text: "This is where fencing tokens become useful."
+      },
+      {
+        type: "text",
+        text: "A fencing token is a monotonically increasing ownership number assigned whenever a task is claimed."
+      },
+      {
+        type: "text",
+        text: "For example:"
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dbzcsfi3e/image/upload/v1796540471/Screenshot_2026-12-06_121952_nqehqs.png"
+      },
+      {
+        type: "text",
+        text: "When W1 tries to update T100 using token 1, the system rejects the update because the current token is 2."
+      },
+      {
+        type: "text",
+        text: "This prevents an old worker from overwriting the newer owner's task state."
+      },
+      {
+        type: "text",
+        text: "Think of it as an ownership version."
+      },
+      {
+        type: "text",
+        text: "**Important distinction:** Fencing tokens protect task ownership and database state. They cannot automatically undo an external side effect that an old worker already performed. For that, you need idempotency and downstream cooperation."
+      },
+      {
+        type: "heading",
+        level: 2,
+        text: "Does crash recovery guarantee exactly-once execution?"
+      },
+      {
+        type: "text",
+        text: "No."
+      },
+      {
+        type: "text",
+        text: "This is one of the most important concepts in distributed systems."
+      },
+      {
+        type: "text",
+        text: "Imagine W1 performs a payment successfully, but crashes before updating PostgreSQL to completed."
+      },
+      {
+        type: "text",
+        text: "The lease expires."
+      },
+      {
+        type: "text",
+        text: "W2 reclaims the task and performs the payment again."
+      },
+      {
+        type: "text",
+        text: "The customer might be charged twice."
+      },
+      {
+        type: "text",
+        text: "The queue cannot reliably know whether the first payment happened because it never received confirmation."
+      },
+      {
+        type: "text",
+        text: "This is called an ambiguous execution outcome."
+      },
+      {
+        type: "text",
+        text: "Therefore, task queues generally aim for at-least-once execution:"
+      },
+      {
+        type: "list",
+        items: [
+          "A task should not be permanently lost because a worker crashes.",
+          "A task might execute more than once.",
+          "Your application must protect against duplicate side effects."
+        ]
+      }
+    ]
   }
 ];
 
