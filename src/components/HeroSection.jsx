@@ -4,7 +4,7 @@ import haseethCartoon from "../assets/haseeth-cartoon.png";
 const PROFILE_LINKS = [
   {
     name: "Resume",
-    href: "https://drive.google.com/file/d/1SVotlezZHxmMDdNDGHKsi0wJE61kzXZw/view?usp=drive_link",
+    href: "https://drive.google.com/file/d/1CJtgxIRhifL5vaiD2f3R4vXcTftaPugz/view?usp=sharing",
     primary: true,
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
